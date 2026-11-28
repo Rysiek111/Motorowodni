@@ -209,20 +209,37 @@ function pokazPytanie() {
         html += `<img src="${esc(srcObrazka(p.obrazek))}" alt="Rysunek pomocniczy" class="question-img fade">`;
     }
 
-    idx.forEach((i) => {
+    idx.forEach((i, k) => {
         html += `
-                    <button class="fade" onclick="wybierz(${i.idx})">
-                        ${esc(i.tekst)}
-                    </button>
-                `;
+            <button class="odp fade" data-qidx="${i.idx}" onclick="zaznacz(${i.idx})">
+                <span class="nr">${k + 1}</span><span>${esc(i.tekst)}</span>
+            </button>
+        `;
     });
 
+    html += `<button id="qAkcja" onclick="potwierdz()" disabled>${index + 1 >= pytania.length ? "Potwierdź i zakończ egzamin" : "Potwierdź i przejdź dalej →"}</button>`;
+
+    zaznaczona = null;
     appDiv.innerHTML = html;
     pokazanoO = Date.now();
 }
 
+let zaznaczona = null;   // odpowiedź zaznaczona, ale jeszcze niepotwierdzona
+
+window.zaznacz = function (i) {
+    zaznaczona = i;
+    document.querySelectorAll(".odp").forEach(b => b.classList.toggle("wybrana", Number(b.dataset.qidx) === i));
+    document.getElementById("qAkcja").disabled = false;
+}
+
+window.potwierdz = function () {
+    if (zaznaczona === null) return;
+    const i = zaznaczona;
+    zaznaczona = null;
+    wybierz(i);
+}
+
 window.wybierz = function (i) {
-    if (Date.now() - pokazanoO < 400) return;
     let p = pytania[index];
     const czyPoprawna = i === p.poprawna;
     if (czyPoprawna) poprawne++;

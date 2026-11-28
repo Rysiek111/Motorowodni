@@ -434,21 +434,24 @@ button:hover:not(:disabled) {
 }
 
 #btnEgzamin,
-#fAkcja {
+#fAkcja,
+#qAkcja {
     background: var(--or);
     color: #1a0d03;
     border-color: var(--or);
 }
 
 #btnEgzamin:hover:not(:disabled),
-#fAkcja:hover:not(:disabled) {
+#fAkcja:hover:not(:disabled),
+#qAkcja:hover:not(:disabled) {
     background: #ff8340;
 }
 
 /* Pomarańczowe przyciski w stanie nieaktywnym muszą wyglądać na nieaktywne
    (selektor z #id jest mocniejszy niż ogólne button:disabled) */
 #btnEgzamin:disabled,
-#fAkcja:disabled {
+#fAkcja:disabled,
+#qAkcja:disabled {
     background: #10161c;
     color: #5d6670;
     border-color: rgba(255, 255, 255, .06);
