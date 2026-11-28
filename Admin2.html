@@ -141,7 +141,6 @@
             box-sizing: border-box;
         }
 
-        #logoutBtn { position: fixed; top: 10px; right: 10px; z-index: 900; }
 
         /* ===== Zakładka "Baza pytań" (dawny uploader) ===== */
         #widokPytan, #widokPytan * { box-sizing: border-box; }
@@ -470,7 +469,7 @@
         .nav .tab:hover { background: rgba(255,255,255,.06); color: var(--tx); box-shadow: none; }
         .nav .tab.active, .nav .tab.active:hover { background: transparent; color: var(--acc-d); }
         .side-foot { margin-top: auto; }
-        #logoutBtn { width: 100%; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+        #logoutBtn { position: static; top: auto; right: auto; z-index: auto; width: 100%; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
              color: var(--tx); cursor: pointer; font: 600 13px "Inter", Arial, sans-serif; }
         #logoutBtn:hover { background: var(--acc); color: var(--acc-d); border-color: var(--acc); box-shadow: none; }
         .main { min-width: 0; }
