@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel Administratora - Egzaminy i pytania</title>
+    <link rel="icon" type="image/x-icon" href="https://rysiek111.github.io/Motorowodni/icon.ico">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1b2a3a 0%, #0a0f14 45%, #000000 100%);
+            color: #F5F3EC;
+            padding: 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #FF6B1A;
+            text-shadow: 0 0 10px rgba(255, 107, 26, 0.2);
+            margin-top: 0;
+        }
+
+        .section {
+            background: rgba(10, 15, 20, 0.96);
+            padding: 15px;
+            border: 1px solid rgba(255, 107, 26, 0.2);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .tab, .card button, #logoutBtn, #loginBtn {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 107, 26, 0.3);
+            border-radius: 8px;
+            background: #11181f;
+            color: #FF6B1A;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover, .card button:hover, #logoutBtn:hover, #loginBtn:hover {
+            background: #FF6B1A;
+            color: #0a0f14;
+            border-color: #FF6B1A;
+            box-shadow: 0 0 10px rgba(255, 107, 26, 0.25);
+        }
+
+        .card button.delete {
+            background: #8F351B;
+            color: #FFFFFF;
+            border-color: #8F351B;
+            margin-left: 6px;
+        }
+
+        .card button.delete:hover {
+            background: #B94720;
+            color: #FFFFFF;
+            border-color: #B94720;
+            box-shadow: 0 0 10px rgba(185, 71, 32, 0.3);
+        }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab { padding: 10px 18px; font-weight: bold; font-size: 15px; }
+        .tab.active { background: #FF6B1A; color: #0a0f14; border-color: #FF6B1A; }
+
+
+        .card {
+            padding: 10px;
+            border-bottom: 1px solid #2a333c;
+        }
+
+        .score-badge {
+            color: #FFFFFF;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 5px;
+            display: inline-block;
+        }
+
+        .hard {
+            background: #11181f;
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #2a333c;
+        }
+
+        .profile-question {
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #2a333c;
+        }
+
+        .profile-question p { margin: 0 0 4px 0; }
+
+        .blad {
+            background: rgba(248, 113, 113, 0.15);
+            border: 1px solid #f87171;
+            color: #fecaca;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .muted { color: #B8A99C; font-size: 0.9em; }
+
+        details summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF6B1A;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+
+        details summary:hover { color: #ff8340; }
+        details summary::-webkit-details-marker { display: none; }
+        details[open] summary::after { content: " ▲"; }
+        details:not([open]) summary::after { content: " ▼"; }
+
+        #search {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: none;
+            box-sizing: border-box;
+        }
+
+        #logoutBtn { position: fixed; top: 10px; right: 10px; z-index: 900; }
+
+        /* ===== Zakładka "Baza pytań" (dawny uploader) ===== */
+        #widokPytan, #widokPytan * { box-sizing: border-box; }
+        :root {
+                    --bg-color: #05080b;
+                    --card-bg: rgba(10, 15, 20, 0.96);
+                    --accent-color: #FF6B1A;
+                    --accent-hover: #ff8340;
+                    --border-color: rgba(255, 107, 26, 0.3);
+                    --text-color: #F5F3EC;
+                    --text-muted: #B5A79D;
+                    --input-bg: #0a0f14;
+                }
+        #widokPytan .tab-navigation {
+                    display: flex;
+                    gap: 15px;
+                    margin-bottom: 20px;
+                }
+        #widokPytan .tab-btn {
+                    flex: 1;
+                    padding: 16px 20px;
+                    background: rgba(21, 18, 16, 0.85);
+                    border: 2px solid #2a333c;
+                    border-radius: 12px;
+                    color: var(--text-muted);
+                    font-size: 18px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                }
+        #widokPytan .tab-btn:hover {
+                    border-color: var(--accent-color);
+                    color: var(--text-color);
+                }
+        #widokPytan .tab-btn.active {
+                    background: var(--accent-color);
+                    color: #0a0f14;
+                    border-color: var(--accent-color);
+                    box-shadow: 0 0 20px rgba(255, 107, 26, 0.4);
+                }
+        #widokPytan .layout-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 24px;
+                }
+        @media (max-width: 900px) {
+        #widokPytan .layout-grid {
+                        grid-template-columns: 1fr;
+                    }
+        }
+        #widokPytan .box {
+                    background: var(--card-bg);
+                    border: 1px solid var(--border-color);
+                    border-radius: 16px;
+                    padding: 25px;
+                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+                    backdrop-filter: blur(10px);
+                }
+        #widokPytan h2 {
+                    color: var(--accent-color);
+                    margin-top: 0;
+                    margin-bottom: 20px;
+                    font-size: 22px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+        #widokPytan .badge {
+                    background: rgba(255, 107, 26, 0.2);
+                    color: var(--accent-color);
+                    border: 1px solid var(--accent-color);
+                    font-size: 13px;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                }
+        #widokPytan .form-group {
+                    margin-bottom: 16px;
+                }
+        #widokPytan label {
+                    display: block;
+                    margin-bottom: 6px;
+                    color: var(--text-muted);
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+        #widokPytan input, #widokPytan select, #widokPytan textarea {
+                    width: 100%;
+                    padding: 10px 12px;
+                    background: var(--input-bg);
+                    border: 2px solid #2a333c;
+                    border-radius: 8px;
+                    color: var(--text-color);
+                    font-size: 15px;
+                    font-family: inherit;
+                    transition: all 0.2s ease;
+                }
+        #widokPytan input:focus, #widokPytan select:focus, #widokPytan textarea:focus {
+                    outline: none;
+                    border-color: var(--accent-color);
+                    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.15);
+                }
+        #widokPytan textarea {
+                    resize: vertical;
+                    min-height: 80px;
+                }
+        #widokPytan .radio-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+        #widokPytan .radio-item {
+                    display: flex;
+                    align-items: center;
+                    background: var(--input-bg);
+                    padding: 8px 12px;
+                    border-radius: 8px;
+                    border: 1px solid #2a333c;
+                }
+        #widokPytan .radio-item input[type="radio"] {
+                    width: auto;
+                    margin-right: 10px;
+                    cursor: pointer;
+                }
+        #widokPytan .img-preview-container {
+                    margin-top: 8px;
+                    text-align: center;
+                    background: #0a0f14;
+                    border: 1px dashed #2a333c;
+                    border-radius: 8px;
+                    padding: 10px;
+                    display: none;
+                }
+        #widokPytan .img-preview-container img {
+                    max-width: 100%;
+                    max-height: 180px;
+                    border-radius: 6px;
+                    object-fit: contain;
+                }
+        #widokPytan .img-preview-status {
+                    font-size: 12px;
+                    color: var(--text-muted);
+                    margin-top: 5px;
+                }
+        #widokPytan .btn-main {
+                    width: 100%;
+                    padding: 14px;
+                    margin-top: 10px;
+                    border: 1px solid var(--border-color);
+                    border-radius: 10px;
+                    background: var(--accent-color);
+                    color: #0a0f14;
+                    font-size: 16px;
+                    font-weight: bold;
+                    cursor: pointer;
+                    transition: all 0.25s ease;
+                }
+        #widokPytan .btn-main:hover:not(:disabled) {
+                    background: var(--accent-hover);
+                    box-shadow: 0 0 15px rgba(255, 107, 26, 0.35);
+                    transform: translateY(-2px);
+                }
+        #widokPytan .btn-main:disabled {
+                    background: #2a333c;
+                    color: #5d6670;
+                    cursor: not-allowed;
+                }
+        #widokPytan .btn-cancel {
+                    background: transparent;
+                    border: 1px solid #f87171;
+                    color: #f87171;
+                    margin-top: 8px;
+                    display: none;
+                }
+        #widokPytan .btn-cancel:hover {
+                    background: rgba(248, 113, 113, 0.15);
+                }
+        #widokPytan .questions-list {
+                    max-height: 650px;
+                    overflow-y: auto;
+                    padding-right: 5px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+        #widokPytan .question-card {
+                    background: #0a0f14;
+                    border: 1px solid #2a333c;
+                    border-radius: 10px;
+                    padding: 14px;
+                    position: relative;
+                }
+        #widokPytan .question-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    margin-bottom: 8px;
+                    font-weight: bold;
+                }
+        #widokPytan .question-title {
+                    font-size: 15px;
+                    color: var(--text-color);
+                    padding-right: 60px;
+                }
+        #widokPytan .question-actions {
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    display: flex;
+                    gap: 6px;
+                }
+        #widokPytan .icon-btn {
+                    background: #11181f;
+                    border: 1px solid #2a333c;
+                    color: var(--text-muted);
+                    border-radius: 6px;
+                    padding: 4px 8px;
+                    cursor: pointer;
+                    font-size: 13px;
+                    transition: all 0.2s;
+                }
+        #widokPytan .icon-btn.edit:hover {
+                    color: var(--accent-color);
+                    border-color: var(--accent-color);
+                }
+        #widokPytan .icon-btn.del:hover {
+                    color: #f87171;
+                    border-color: #f87171;
+                }
+        #widokPytan .list-img-preview {
+                    max-width: 100%;
+                    max-height: 120px;
+                    border-radius: 6px;
+                    margin: 6px 0;
+                    border: 1px solid #2a333c;
+                }
+        #widokPytan .answers-preview {
+                    font-size: 13px;
+                    margin-top: 8px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                }
+        #widokPytan .ans-item {
+                    color: #A09388;
+                    padding: 3px 6px;
+                    border-radius: 4px;
+                }
+        #widokPytan .ans-item.correct {
+                    color: #4ade80;
+                    background: rgba(74, 222, 128, 0.1);
+                    font-weight: 600;
+                }
+        #widokPytan #status {
+                    margin-top: 15px;
+                    padding: 12px;
+                    border-radius: 8px;
+                    text-align: center;
+                    font-weight: 600;
+                    display: none;
+                }
+        #widokPytan .success {
+                    background: rgba(74, 222, 128, 0.15);
+                    color: #4ade80;
+                    border: 1px solid rgba(74, 222, 128, 0.3);
+                    display: block !important;
+                }
+        #widokPytan .error {
+                    background: rgba(248, 113, 113, 0.15);
+                    color: #f87171;
+                    border: 1px solid rgba(248, 113, 113, 0.3);
+                    display: block !important;
+                }
+        #widokPytan .empty-info {
+                    text-align: center;
+                    color: var(--text-muted);
+                    padding: 40px 0;
+                }
+    
+        /* ===== Motyw: ciemne zielone szkło ===== */
+        :root {
+            --acc: #FF6B1A; --acc-d: #1a0d03; --tx: #F5F3EC; --mut: #B5A79D;
+            --line: rgba(255,255,255,.12);
+            --or: #FF6B1A; --accent-color: #FF6B1A; --accent-hover: #ff8340; --border-color: rgba(255,255,255,.14);
+            --text-color: #F5F3EC; --text-muted: #B5A79D; --card-bg: rgba(255,255,255,.06); --bg-color: #05080b;
+            --input-bg: rgba(255,255,255,.05);
+        }
+        body {
+            padding: 0; color: var(--tx); font-family: "Inter", Arial, sans-serif;
+            background: radial-gradient(620px 420px at 84% 6%, rgba(255,107,26,.24), transparent 62%),
+                        radial-gradient(760px 520px at 4% 104%, rgba(40,95,150,.38), transparent 62%),
+                        radial-gradient(ellipse at 80% 0%, #1b2a3a 0%, #0a0f14 55%, #05080b 100%);
+            background-attachment: fixed;
+        }
+        h1 { font-family: inherit; font-weight: 600; text-transform: none; letter-spacing: -.01em; font-size: clamp(22px, 3.2vw, 30px);
+             color: var(--tx); text-shadow: none; margin: 4px 0 14px; }
+        .shell { display: grid; grid-template-columns: 240px 1fr; gap: 18px; padding: 18px; min-height: 100vh; box-sizing: border-box; }
+        /* Liquid Glass: rozmycie + podbicie nasycenia, wewnętrzne krawędzie światła, połysk i blask podążający za kursorem */
+        .side, .section, .kpi, #loginBox > div, #widokPytan .box {
+             position: relative; border-radius: 22px;
+             background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.03) 55%, rgba(255,255,255,.07));
+             border: 1px solid rgba(255,255,255,.15);
+             backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+             box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(255,255,255,.06),
+                         inset 0 0 26px rgba(255,255,255,.05), 0 14px 44px rgba(0,0,0,.45); }
+        .side::before, .section::before, .kpi::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+             background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.07) 100%); }
+        .side::after, .section::after, .kpi::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+             opacity: 0; transition: opacity .35s;
+             background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.18), transparent 65%); }
+        .side:hover::after, .section:hover::after, .kpi:hover::after { opacity: 1; }
+        .side { display: flex; flex-direction: column; gap: 14px; padding: 16px; position: sticky; top: 18px; height: calc(100vh - 36px); box-sizing: border-box; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand i { width: 34px; height: 34px; border-radius: 10px; background: var(--acc); color: var(--acc-d); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+        .brand small { display: block; color: var(--mut); font-size: 11px; }
+        .nav-label { color: var(--mut); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin: 8px 6px 0; }
+        .nav { position: relative; display: flex; flex-direction: column; gap: 4px; }
+        .pill { position: absolute; left: 0; top: 0; border-radius: 12px; background: linear-gradient(135deg, rgba(255,120,45,.96), rgba(255,150,85,.82)); z-index: 0;
+             transition: transform .38s cubic-bezier(.4,0,.2,1), width .38s, height .38s;
+             box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 24px rgba(255,107,26,.45); }
+        .nav .tab { position: relative; z-index: 1; text-align: left; background: transparent; border: 0; border-radius: 12px;
+             color: var(--tx); padding: 11px 14px; font: 600 14px "Inter", Arial, sans-serif; cursor: pointer; box-shadow: none; transition: color .25s; }
+        .nav .tab:hover { background: rgba(255,255,255,.06); color: var(--tx); box-shadow: none; }
+        .nav .tab.active, .nav .tab.active:hover { background: transparent; color: var(--acc-d); }
+        .side-foot { margin-top: auto; }
+        #logoutBtn { width: 100%; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+             color: var(--tx); cursor: pointer; font: 600 13px "Inter", Arial, sans-serif; }
+        #logoutBtn:hover { background: var(--acc); color: var(--acc-d); border-color: var(--acc); box-shadow: none; }
+        .main { min-width: 0; }
+        .sub { color: var(--mut); font-size: 13px; margin: -8px 0 14px; }
+        .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+        .kpi { padding: 16px; display: flex; align-items: center; gap: 12px; }
+        .kpi small { display: block; color: var(--mut); font-size: 12px; }
+        .kpi b { display: block; font-size: 30px; font-weight: 600; margin-top: 4px; }
+        .ring-bg { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 9; }
+        .ring-fg { fill: none; stroke: var(--acc); stroke-width: 9; stroke-linecap: round; transition: stroke-dasharray .8s ease; }
+        .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 14px; }
+        .section { padding: 18px; margin-bottom: 14px; }
+        .row2 .section { margin-bottom: 0; }
+        .section h2, #widokPytan h2 { font-size: 15px; font-weight: 600; color: var(--tx); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .seg { display: inline-flex; background: rgba(255,255,255,.06); border-radius: 10px; padding: 3px; }
+        .seg button { border: 0; border-radius: 8px; background: transparent; color: var(--mut); font: 600 12px "Inter", Arial, sans-serif; padding: 5px 12px; cursor: pointer; }
+        .seg button.on { background: var(--acc); color: var(--acc-d); }
+        .bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; }
+        .bars i { flex: 1; min-width: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #ffb27d, #FF6B1A);
+             transform-origin: bottom; animation: grow .5s ease both; }
+        @keyframes grow { from { transform: scaleY(0); } }
+        #hardestQuestions { max-height: 300px; overflow: auto; }
+        .hard { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 0; margin: 0; }
+        .hard b { font-size: 13px; }
+        .hard .hv { float: right; font-weight: 600; color: #ff8a7a; }
+        .hard p { margin: 6px 0 4px; font-size: 13px; color: var(--mut); }
+        .bar { height: 6px; background: rgba(255,255,255,.08); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+        .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f7c948, #ff7a6b); border-radius: 6px; }
+        #search { width: 100%; box-sizing: border-box; padding: 11px 14px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--line);
+             background: rgba(255,255,255,.05); color: var(--tx); font-family: inherit; }
+        #search:focus { outline: none; border-color: var(--acc); }
+        .card { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+        .card br { display: none; }
+        .card small { margin-left: auto; color: var(--mut); }
+        .score-badge { border-radius: 999px; padding: 3px 10px; font-size: 12px; margin-left: 0; }
+        .card button { margin: 0; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+             color: var(--tx); cursor: pointer; font: 600 12px "Inter", Arial, sans-serif; }
+        .card button:hover { background: var(--acc); color: var(--acc-d); border-color: var(--acc); box-shadow: none; }
+        .card button.delete { background: rgba(255,107,107,.14); color: #ff8a8a; border-color: rgba(255,107,107,.35); margin-left: 0; }
+        .card button.delete:hover { background: #ff6b6b; color: #2a0a0a; border-color: #ff6b6b; box-shadow: none; }
+        #profile { line-height: 1.5; }
+        .profile-question { border-bottom: 1px dashed var(--line); }
+        #loginBox { background: radial-gradient(700px 480px at 78% 0%, rgba(255,107,26,.28), transparent 60%),
+                                radial-gradient(700px 500px at 5% 100%, rgba(40,95,150,.35), transparent 60%), #05080b !important; }
+        #loginBox > div { background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.04)) !important;
+             border: 1px solid rgba(255,255,255,.16) !important; border-radius: 22px !important; }
+        #loginBox input { background: rgba(255,255,255,.06) !important; color: var(--tx); border: 1px solid var(--line) !important; border-radius: 12px !important; }
+        #loginBox input:focus { outline: none; border-color: var(--acc) !important; }
+        #loginBtn { background: var(--acc) !important; color: var(--acc-d) !important; border: 0 !important; border-radius: 12px !important; cursor: pointer; }
+        @media (max-width: 900px) {
+            .shell { grid-template-columns: 1fr; padding: 12px; }
+            .side { position: static; height: auto; }
+            .nav { flex-direction: row; flex-wrap: wrap; }
+            .kpis { grid-template-columns: repeat(2, 1fr); }
+            .row2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Logowanie administratora -->
+    <div id="loginBox" style="position:fixed;inset:0;background:#0b0b0b;display:flex;align-items:center;justify-content:center;z-index:9999;">
+        <div style="text-align:center;color:#fff;background:#1a1a1a;padding:30px 36px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);min-width:280px;">
+            <h3 style="margin-top:0;">🔒 Logowanie administratora</h3>
+            <input id="loginEmail" type="email" placeholder="E-mail" autocomplete="username"
+                style="width:100%;padding:10px;margin-bottom:10px;box-sizing:border-box;border-radius:8px;border:none;">
+            <input id="loginHaslo" type="password" placeholder="Hasło" autocomplete="current-password"
+                style="width:100%;padding:10px;margin-bottom:12px;box-sizing:border-box;border-radius:8px;border:none;">
+            <button id="loginBtn" style="width:100%;padding:10px;font-weight:bold;">Zaloguj</button>
+            <p id="loginBlad" style="color:#f87171;margin:10px 0 0 0;min-height:1em;"></p>
+        </div>
+    </div>
+    <div id="app" hidden class="shell">
+        <aside class="side">
+            <div class="brand"><i>S</i><div><b>SHOWteam</b><small>Panel egzaminów</small></div></div>
+            <div class="nav-label">Wyniki</div>
+            <nav class="nav" id="nav">
+                <span class="pill" id="pill"></span>
+                <button class="tab active" data-widok="motorowodni">⚓ Motorowodni</button>
+                <button class="tab" data-widok="holownik">🚤 Holownik</button>
+                <button class="tab" data-widok="pytania">📝 Baza pytań</button>
+            </nav>
+            <div class="side-foot"><button id="logoutBtn" hidden>Wyloguj</button></div>
+        </aside>
+        <main class="main">
+        <h1 id="tytul"></h1>
+        <div id="widokWynikow">
+        <p class="sub" id="prog"></p>
+        <div id="blad" class="blad" hidden></div>
+        <div class="kpis">
+            <div class="kpi"><div><small>Testy łącznie</small><b id="count">0</b></div></div>
+            <div class="kpi"><div><small>Dziś</small><b id="today">0</b></div></div>
+            <div class="kpi"><div><small>Średni wynik</small><b id="kpiSrednia">–</b></div></div>
+            <div class="kpi">
+                <svg viewBox="0 0 100 100" width="64" height="64"><circle cx="50" cy="50" r="42" class="ring-bg"/><circle id="ringVal" cx="50" cy="50" r="42" class="ring-fg" stroke-dasharray="0 263.9" transform="rotate(-90 50 50)"/></svg>
+                <div><small>Zdawalność</small><b id="kpiZdane">–</b></div>
+            </div>
+        </div>
+        <div class="row2">
+            <div class="section">
+                <h2>Testy w czasie <span class="seg" id="seg"><button data-zakres="7">7 dni</button><button data-zakres="30" class="on">30 dni</button><button data-zakres="90">90 dni</button></span></h2>
+                <div class="bars" id="chartDays"></div>
+                <p class="sub" id="chartInfo" style="margin:10px 0 0;"></p>
+            </div>
+            <div class="section">
+                <h2>Najtrudniejsze pytania</h2>
+                <div id="hardestQuestions">Ładowanie...</div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Lista egzaminowanych</h2>
+            <input id="search" placeholder="Szukaj kandydata...">
+            <div id="users"></div>
+        </div>
+        <div class="section" id="profileSection">
+            <h2>Profil kandydata</h2>
+            <div id="profile">Kliknij kandydata, aby załadować szczegółowy arkusz odpowiedzi</div>
+        </div>
+        </div><!-- /widokWynikow -->
+
+        <div id="widokPytan" hidden>
+        <!-- Zakładki wyboru bazy -->
+        <div class="tab-navigation">
+            <button id="tabMotorowodni" class="tab-btn active" onclick="wybierzKategorie('baza_pytan', 'ZESTAW_1aHL', 75, this)">
+                🚤 Sternik Motorowodny
+            </button>
+            <button id="tabHolownik" class="tab-btn" onclick="wybierzKategorie('baza_pytan_holownik', 'HOLOWNIK_ZESTAW_1', 25, this)">
+                🏄 Holownik Narciarza
+            </button>
+        </div>
+
+        <div class="layout-grid">
+            <!-- Formularz edycji/dodawania -->
+            <div class="box">
+                <h2 id="formTitle">
+                    ➕ Dodaj Pytanie
+                    <span id="limitBadge" class="badge">Limit: max 75</span>
+                </h2>
+
+                <form id="questionForm" onsubmit="obsluzZapis(event)">
+                    <!-- Nazwa Zestawu -->
+                    <div class="form-group">
+                        <label for="zestawInput">Identyfikator Zestawu (Dokumentu):</label>
+                        <input id="zestawInput" type="text" required onchange="pobierzIPokazPytania()">
+                    </div>
+
+                    <!-- Treść pytania -->
+                    <div class="form-group">
+                        <label for="trescInput">Treść pytania:</label>
+                        <textarea id="trescInput" required placeholder="Wpisz treść pytania..."></textarea>
+                    </div>
+
+                    <!-- Obrazek opcjonalnie z podglądem -->
+                    <div class="form-group">
+                        <label for="obrazekInput">Nazwa pliku/Ścieżka obrazka na GitHubie (opcjonalnie):</label>
+                        <input id="obrazekInput" type="text" placeholder="np. znaki/znak1.png lub nazwa_pliku.jpg" oninput="aktualizujPodgladObrazka()">
+                        <div id="imgPreviewBox" class="img-preview-container">
+                            <img id="imgPreview" src="" alt="Podgląd">
+                            <div id="imgPreviewStatus" class="img-preview-status"></div>
+                        </div>
+                    </div>
+
+                    <!-- Odpowiedzi -->
+                    <div class="form-group">
+                        <label>Odpowiedzi (zaznacz poprawną):</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" name="poprawna" value="0" checked>
+                                <input type="text" class="odp-input" required placeholder="Odpowiedź A">
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="poprawna" value="1">
+                                <input type="text" class="odp-input" required placeholder="Odpowiedź B">
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="poprawna" value="2">
+                                <input type="text" class="odp-input" required placeholder="Odpowiedź C">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-main">Dodaj Pytanie do Bazy</button>
+                    <button type="button" id="cancelBtn" class="btn-main btn-cancel" onclick="anulujEdycje()">Anuluj Edycję</button>
+                </form>
+
+                <div id="status"></div>
+            </div>
+
+            <!-- Podgląd pytania w zestawie -->
+            <div class="box">
+                <h2>
+                    📋 Istniejące Pytania
+                    <span id="counterBadge" class="badge">0 pytań</span>
+                </h2>
+
+                <div style="margin-bottom: 14px;">
+                    <button type="button" class="btn-main" style="margin-top:0;" onclick="document.getElementById('importFile').click()">📥 Importuj zestaw z pliku JSON</button>
+                    <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importujZJSON(event)">
+                </div>
+
+                <div id="questionsContainer" class="questions-list">
+                    <div class="empty-info">Wczytywanie pytań z Firebase...</div>
+                </div>
+            </div>
+        </div>
+        </div><!-- /widokPytan -->
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, getDocs, collection, deleteDoc, doc, getDoc, setDoc }
+            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_c5yD2XF-mbCK1NGLYMdIk7UVKGsLxoU",
+            authDomain: "motorowodni-49c56.firebaseapp.com",
+            projectId: "motorowodni-49c56",
+            storageBucket: "motorowodni-49c56.firebasestorage.app",
+            messagingSenderId: "634414019790",
+            appId: "1:634414019790:web:f7ad6c6fc8bc424337cc9f",
+            measurementId: "G-9E6DFZ072J"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // ===========================================================
+        // Ustawienia egzaminów (tu zmieniasz kolekcje i progi zaliczenia)
+        // prog: trzeba mieć "wymagane" poprawnych odpowiedzi z "z" pytań.
+        // Gdy zestaw ma mniej pytań, liczy się ten sam stosunek procentowy.
+        // ===========================================================
+        const EGZAMINY = {
+            motorowodni: {
+                nazwa: "Patent Sternika Motorowodnego",
+                wyniki: "motorowodni",
+                pytania: "baza_pytan",
+                prog: { wymagane: 65, z: 75 }
+            },
+            holownik: {
+                nazwa: "Licencja na holowanie narciarza lub innych obiektów pływających",
+                wyniki: "holownik",
+                pytania: "baza_pytan_holownik",
+                prog: { wymagane: 20, z: 25 }
+            }
+        };
+
+        let aktywny = "motorowodni";
+        let allData = [];
+        const cacheZestawow = {};
+
+        const $ = id => document.getElementById(id);
+
+        // ===========================================================
+        // Zabezpieczenie przed wstrzyknięciem kodu HTML z danych w bazie
+        // ===========================================================
+        function esc(s) {
+            return String(s ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        // Dopuszczamy tylko adresy obrazków http(s), data:image i ścieżki względne
+        function srcObrazka(url) {
+            const s = String(url || "").trim();
+            if (!s) return "";
+            if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^(https?:|data:image\/)/i.test(s)) return "";
+            return s;
+        }
+
+        function dataZ(u) {
+            const d = u.data;
+            if (!d) return null;
+            if (typeof d.toDate === "function") return d.toDate();
+            if (d.seconds) return new Date(d.seconds * 1000);
+            return null;
+        }
+
+        // true = zdany, false = niezdany, null = brak danych do oceny
+        function czyZdany(u, cfg) {
+            const total = Array.isArray(u.wybory) ? u.wybory.length : 0;
+            if (!total || typeof u.poprawne !== "number") return null;
+            return u.poprawne * cfg.prog.z >= cfg.prog.wymagane * total;
+        }
+
+        function pokazBlad(tekst) {
+            const el = $("blad");
+            el.hidden = !tekst;
+            el.textContent = tekst || "";
+        }
+
+        // ===========================================================
+        // Logowanie
+        // ===========================================================
+        async function zaloguj() {
+            $("loginBlad").textContent = "";
+            try {
+                await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginHaslo").value);
+                $("loginHaslo").value = "";
+            } catch (e) {
+                console.error(e);
+                $("loginBlad").textContent = "Błędny e-mail lub hasło";
+            }
+        }
+        $("loginBtn").addEventListener("click", zaloguj);
+        $("loginHaslo").addEventListener("keydown", e => { if (e.key === "Enter") zaloguj(); });
+        $("logoutBtn").addEventListener("click", () => signOut(auth));
+
+        onAuthStateChanged(auth, user => {
+            $("loginBox").style.display = user ? "none" : "flex";
+            $("logoutBtn").hidden = !user;
+            $("app").hidden = !user;
+            if (user) {
+                otworzWidok(aktualnyWidok);
+            } else {
+                // po wylogowaniu usuwamy dane z pamięci strony
+                allData = [];
+                $("users").innerHTML = "";
+                $("profile").textContent = "";
+                aktualnePytania = [];
+                $("questionsContainer").innerHTML = "";
+            }
+        });
+
+        // ===========================================================
+        // Wczytywanie danych
+        // ===========================================================
+        async function load() {
+            const biezacy = aktywny;
+            const cfg = EGZAMINY[biezacy];
+
+            $("tytul").textContent = "📊 Analiza wyników – " + cfg.nazwa;
+            $("prog").textContent = `Próg zaliczenia: ${cfg.prog.wymagane} z ${cfg.prog.z} poprawnych odpowiedzi (${(cfg.prog.wymagane / cfg.prog.z * 100).toFixed(1)}%)`;
+            $("users").textContent = "Ładowanie...";
+            $("hardestQuestions").textContent = "Ładowanie...";
+            $("profile").textContent = "Kliknij kandydata, aby załadować szczegółowy arkusz odpowiedzi";
+            pokazBlad("");
+
+            let dane = [];
+            try {
+                const snap = await getDocs(collection(db, cfg.wyniki));
+                dane = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch (e) {
+                console.error(e);
+                if (biezacy !== aktywny) return;
+                allData = [];
+                pokazBlad(e && e.code === "permission-denied"
+                    ? "Brak uprawnień do odczytu wyników. Zaloguj się kontem administratora, którego UID jest wpisany w regułach Firestore."
+                    : "Nie udało się pobrać wyników z bazy: " + (e && e.message ? e.message : e));
+                renderDashboard();
+                renderUsers();
+                return;
+            }
+
+            if (biezacy !== aktywny) return;   // zmieniono zakładkę w trakcie ładowania
+            allData = dane;
+            renderDashboard();
+            renderUsers();
+        }
+
+        // ===========================================================
+        // Dashboard i ranking trudnych pytań
+        // ===========================================================
+        function renderDashboard() {
+            $("count").textContent = allData.length;
+
+            const dzis = new Date().toDateString();
+            $("today").textContent = allData.filter(u => {
+                const d = dataZ(u);
+                return d && d.toDateString() === dzis;
+            }).length;
+
+            const stat = {};
+            allData.forEach(u => {
+                if (!Array.isArray(u.wybory)) return;
+                u.wybory.forEach((w, j) => {
+                    if (typeof w.wynik !== "boolean") return;
+                    const nr = w.NumerPytania ?? (j + 1);
+                    const klucz = u.zestaw + "|" + nr;
+                    if (!stat[klucz]) {
+                        stat[klucz] = { zestaw: u.zestaw, numer: nr, tresc: w.pytanie, wszystkie: 0, bledne: 0 };
+                    }
+                    stat[klucz].wszystkie++;
+                    if (!w.wynik) stat[klucz].bledne++;
+                });
+            });
+
+            const ranking = Object.values(stat)
+                .filter(p => p.bledne > 0)
+                .sort((a, b) => (b.bledne / b.wszystkie) - (a.bledne / a.wszystkie) || b.wszystkie - a.wszystkie)
+                .slice(0, 5);
+
+            let html = "";
+            ranking.forEach((p, i) => {
+                const medal = ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
+                const procent = Math.round((p.bledne / p.wszystkie) * 100);
+                html += `
+                    <div class="hard">
+                        <b>${medal} ${esc(p.zestaw)} · Pytanie ${esc(p.numer)}</b>
+                        <span class="hv">${procent}%</span>
+                        <div class="bar"><i style="width:${procent}%"></i></div>
+                        <p>${esc(p.tresc)}</p>
+                        <small class="muted">${p.bledne} błędnych z ${p.wszystkie}</small>
+                    </div>`;
+            });
+            $("hardestQuestions").innerHTML = html || "Brak danych.";
+            renderKpi();
+            renderChart();
+        }
+
+        // ===========================================================
+        // Lista kandydatów
+        // ===========================================================
+        function renderUsers() {
+            const cfg = EGZAMINY[aktywny];
+            const q = ($("search").value || "").toLowerCase();
+
+            const lista = allData
+                .filter(u => u.gracz && String(u.gracz).toLowerCase().includes(q))
+                .sort((a, b) => (dataZ(b)?.getTime() || 0) - (dataZ(a)?.getTime() || 0));
+
+            let html = "";
+            lista.forEach(u => {
+                const d = dataZ(u);
+                const data = d ? d.toLocaleString("pl-PL") : "";
+                const total = Array.isArray(u.wybory) ? u.wybory.length : null;
+                const zdany = czyZdany(u, cfg);
+                const kolor = zdany === null ? "#64748b" : (zdany ? "#10b981" : "#ef4444");
+                const procent = u.procent !== undefined ? Number(u.procent).toFixed(2) + "%" : "-";
+                const popr = u.poprawne !== undefined ? u.poprawne : "-";
+
+                html += `
+                    <div class="card">
+                        <b>${esc(u.gracz)}</b> <span class="muted">(${esc(u.zestaw)})</span>
+                        <span class="score-badge" style="background-color:${kolor};">
+                            ${esc(procent)} (${esc(popr)}${total ? " / " + total : ""} popr.)
+                        </span><br>
+                        <small>🕒 ${esc(data)}</small><br><br>
+                        <button data-akcja="profil" data-id="${esc(u.id)}">Profil</button>
+                        <button class="delete" data-akcja="usun" data-id="${esc(u.id)}">Usuń</button>
+                    </div>`;
+            });
+
+            $("users").innerHTML = html || "Brak wyników.";
+        }
+
+        $("search").addEventListener("input", renderUsers);
+
+        $("users").addEventListener("click", e => {
+            const btn = e.target.closest("button[data-akcja]");
+            if (!btn) return;
+            if (btn.dataset.akcja === "profil") showProfile(btn.dataset.id);
+            if (btn.dataset.akcja === "usun") deleteUser(btn.dataset.id);
+        });
+
+        // ===========================================================
+        // Profil kandydata
+        // ===========================================================
+        async function pobierzZestaw(cfg, id) {
+            const klucz = cfg.pytania + "/" + id;
+            if (cacheZestawow[klucz]) return cacheZestawow[klucz];
+            try {
+                const snap = await getDoc(doc(db, cfg.pytania, id));
+                const pytania = snap.exists() && Array.isArray(snap.data().pytania) ? snap.data().pytania : [];
+                cacheZestawow[klucz] = pytania;
+                return pytania;
+            } catch (e) {
+                console.error("Błąd ładowania struktury pytań:", e);
+                return [];
+            }
+        }
+
+        async function showProfile(id) {
+            const u = allData.find(x => x.id === id);
+            if (!u) return;
+            const cfg = EGZAMINY[aktywny];
+            const wybory = Array.isArray(u.wybory) ? u.wybory : [];
+
+            $("profile").innerHTML = "<h3>⏳ Ładowanie profilu...</h3>";
+
+            // Nowe wyniki mają poprawną odpowiedź zapisaną w sobie.
+            // Dla starszych wpisów dociągamy zestaw pytań z bazy.
+            let zestaw = null;
+            if (wybory.some(w => w.poprawna === undefined)) {
+                zestaw = await pobierzZestaw(cfg, u.zestaw);
+            }
+
+            const zdany = czyZdany(u, cfg);
+            const status = zdany === null ? "<b>brak danych</b>"
+                : (zdany ? "<b style='color:#4ade80;'>ZDAŁ ✓</b>" : "<b style='color:#f87171;'>NEGATYWNY ✗</b>");
+            const procent = u.procent !== undefined ? Number(u.procent) + "%" : "-";
+
+            let html = `<h3>👤 Kandydat: ${esc(u.gracz)}</h3>`;
+            html += `<p><b>Arkusz:</b> ${esc(u.zestaw)} | <b>Wynik końcowy:</b> ${status}</p>`;
+            html += `<p><b>Statystyki:</b> ${esc(procent)} (Poprawne: ${esc(u.poprawne ?? "-")} / ${wybory.length})</p><hr>`;
+
+            if (!wybory.length) {
+                html += "<p>Brak szczegółowych odpowiedzi dla tego kandydata.</p>";
+            }
+
+            wybory.forEach((w, j) => {
+                let pytanie = w.pytanie;
+                const odpowiedz = w.odpowiedz ?? "Brak odpowiedzi";
+                let poprawna = w.poprawna;
+                let obrazek = w.obrazek;
+                let wynik = w.wynik;
+
+                if (zestaw && poprawna === undefined) {
+                    const p = zestaw.find(x => x && x.tresc === pytanie) || zestaw[(w.NumerPytania ?? (j + 1)) - 1];
+                    if (p) {
+                        poprawna = p.odp ? p.odp[p.poprawna] : undefined;
+                        obrazek = obrazek || p.obrazek;
+                        pytanie = pytanie || p.tresc;
+                    }
+                }
+                if (wynik === undefined && poprawna !== undefined) wynik = (odpowiedz === poprawna);
+
+                const kolor = wynik === true ? "#4ade80" : (wynik === false ? "#f87171" : "#F5F3EC");
+                const podpowiedz = (wynik === false && poprawna !== undefined)
+                    ? ` <span class="muted">(Poprawna: ${esc(poprawna)})</span>` : "";
+                const src = srcObrazka(obrazek);
+                const img = src
+                    ? `<br><img src="${esc(src)}" alt="Ilustracja do pytania" style="max-width:140px;border-radius:6px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,0.4);">`
+                    : "";
+
+                html += `
+                    <div class="profile-question">
+                        <p>${j + 1}. <b>${esc(pytanie || "Pytanie " + (j + 1))}</b>${img}</p>
+                        <p>Odpowiedź: <span style="color:${kolor};font-weight:bold;">${esc(odpowiedz)}</span>${podpowiedz}</p>
+                    </div>`;
+            });
+
+            $("profile").innerHTML = html;
+            $("profileSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // ===========================================================
+        // Usuwanie wyniku
+        // ===========================================================
+        async function deleteUser(id) {
+            if (!confirm("Czy na pewno chcesz trwale usunąć wynik tego kandydata?")) return;
+            try {
+                await deleteDoc(doc(db, EGZAMINY[aktywny].wyniki, id));
+                await load();
+            } catch (e) {
+                console.error("Błąd podczas usuwania wyniku:", e);
+                alert("Nie udało się usunąć wyniku.");
+            }
+        }
+
+        // ===========================================================
+        // Przełączanie zakładek: wyniki egzaminów / baza pytań
+        // ===========================================================
+        let aktualnyWidok = "motorowodni";
+
+        function otworzWidok(w) {
+            aktualnyWidok = w;
+            const pytania = (w === "pytania");
+            $("widokWynikow").hidden = pytania;
+            $("widokPytan").hidden = !pytania;
+            document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.widok === w));
+            movePill();
+
+            if (pytania) {
+                $("tytul").textContent = "📝 Zarządzanie bazą pytań";
+                $("zestawInput").value = aktualnyZestawId;
+                pobierzIPokazPytania();
+            } else {
+                aktywny = w;
+                $("search").value = "";
+                load();
+            }
+        }
+
+        document.querySelectorAll(".tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (btn.dataset.widok === aktualnyWidok) return;
+                otworzWidok(btn.dataset.widok);
+            });
+        });
+        // ===========================================================
+        // Baza pytań (dawny plik Dodawanie_Pytań.html)
+        // ===========================================================
+        // =========================================================================
+        // TUTAJ WKLIM Swoją ścieżkę do obrazków na GitHubie (np. GitHub Pages lub raw)!
+        // Przykłady:
+        // - GitHub Pages: "https://twoja-nazwa.github.io/twoje-repo/"
+        // - Raw GitHub:   "https://raw.githubusercontent.com/user/repo/main/"
+        // (Zostaw puste "" jeśli w polu obrazka wklejasz zawsze pełny link HTTP)
+        // =========================================================================
+        const GITHUB_BASE_URL = "";
+
+        // Stan aplikacji
+        let aktualnaKolekcja = "baza_pytan";
+        let aktualnyZestawId = "ZESTAW_1aHL";
+        let maxLimitPytan = 75;
+        let aktualnePytania = [];
+        let edytowanyIndex = -1;
+
+        // Import całego zestawu z pliku JSON (zastępuje pytania w aktualnym zestawie)
+        window.importujZJSON = async function(e) {
+            const plik = e.target.files[0];
+            e.target.value = "";
+            if (!plik) return;
+
+            let dane;
+            try {
+                dane = JSON.parse(await plik.text());
+            } catch (err) {
+                pokazStatus("❌ Plik nie jest poprawnym JSON-em: " + err.message, "error");
+                return;
+            }
+
+            if (!Array.isArray(dane) || dane.length === 0) {
+                pokazStatus("❌ JSON musi być niepustą listą pytań.", "error");
+                return;
+            }
+            if (dane.length > maxLimitPytan) {
+                pokazStatus(`❌ Plik ma ${dane.length} pytań, a limit tej bazy to ${maxLimitPytan}.`, "error");
+                return;
+            }
+            const bledne = dane.findIndex(p => !p || typeof p.tresc !== "string" || !Array.isArray(p.odp) || p.odp.length !== 3);
+            if (bledne !== -1) {
+                pokazStatus(`❌ Pytanie nr ${bledne + 1} ma zły format (potrzebne: tresc oraz dokładnie 3 odpowiedzi w odp).`, "error");
+                return;
+            }
+
+            if (!confirm(`Zastąpić zawartość zestawu "${aktualnyZestawId}" (${aktualnePytania.length} pytań) nowymi ${dane.length} pytaniami z pliku?`)) return;
+
+            const stare = aktualnePytania;
+            anulujEdycje();
+            aktualnePytania = dane.map((p, i) => {
+                const nowe = {
+                    id: i + 1,
+                    tresc: p.tresc.trim(),
+                    odp: p.odp.map(o => String(o).trim()),
+                    poprawna: Number.isInteger(p.poprawna) && p.poprawna >= 0 && p.poprawna <= 2 ? p.poprawna : null
+                };
+                // obrazek: z pliku, a jeśli go brak – zachowaj dotychczasowy z bazy (ta sama pozycja)
+                const obr = p.obrazek || (stare[i] && stare[i].obrazek);
+                if (obr) nowe.obrazek = obr;
+                return nowe;
+            });
+
+            await zapiszZestawDoFirebase(`✓ Zaimportowano ${aktualnePytania.length} pytań.`);
+        };
+
+        // Pomocnik składający URL z GitHuba
+        function uzyskajURLGitHub(path) {
+            if (!path) return "";
+            if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
+                return path;
+            }
+            // Doklejanie prefiksu GitHub, jeśli jest zdefiniowany
+            const cleanBase = GITHUB_BASE_URL.endsWith('/') ? GITHUB_BASE_URL : GITHUB_BASE_URL + '/';
+            const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+            return GITHUB_BASE_URL ? cleanBase + cleanPath : cleanPath;
+        }
+
+        // Przełączanie zakładki
+        window.wybierzKategorie = function(kolekcja, domyslnyZestaw, limit, elementPrzycisk) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            elementPrzycisk.classList.add('active');
+
+            aktualnaKolekcja = kolekcja;
+            aktualnyZestawId = domyslnyZestaw;
+            maxLimitPytan = limit;
+
+            document.getElementById("zestawInput").value = domyslnyZestaw;
+            document.getElementById("limitBadge").textContent = `Limit: max ${limit}`;
+            
+            anulujEdycje();
+            pobierzIPokazPytania();
+        };
+
+        // Aktualizacja podglądu obrazka w formularzu
+        window.aktualizujPodgladObrazka = function() {
+            const inputVal = document.getElementById("obrazekInput").value.trim();
+            const box = document.getElementById("imgPreviewBox");
+            const img = document.getElementById("imgPreview");
+            const status = document.getElementById("imgPreviewStatus");
+
+            if (!inputVal) {
+                box.style.display = "none";
+                return;
+            }
+
+            box.style.display = "block";
+            status.textContent = "Ładowanie podglądu...";
+            img.style.display = "none";
+
+            const finalUrl = uzyskajURLGitHub(inputVal);
+
+            img.onload = () => {
+                img.style.display = "inline-block";
+                status.textContent = "";
+            };
+            img.onerror = () => {
+                img.style.display = "none";
+                status.textContent = "❌ Nie znaleziono obrazka pod adresem: " + finalUrl;
+            };
+            img.src = finalUrl;
+        };
+
+        // Pobieranie pytań z Firestore
+        window.pobierzIPokazPytania = async function() {
+            const container = document.getElementById("questionsContainer");
+            const zestawId = document.getElementById("zestawInput").value.trim();
+            aktualnyZestawId = zestawId;
+            if (edytowanyIndex !== -1) anulujEdycje();
+
+            if (!zestawId) {
+                container.innerHTML = `<div class="empty-info">Podaj nazwę zestawu, aby wczytać pytania.</div>`;
+                return;
+            }
+
+            container.innerHTML = `<div class="empty-info">Wczytywanie...</div>`;
+
+            try {
+                const docRef = doc(db, aktualnaKolekcja, zestawId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists() && docSnap.data().pytania) {
+                    aktualnePytania = docSnap.data().pytania;
+                } else {
+                    aktualnePytania = [];
+                }
+
+                wyswietlListePytan();
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<div class="empty-info" style="color: #f87171;">Błąd pobierania pytań: ${err.message}</div>`;
+            }
+        };
+
+        // Renderowanie listy pytań po prawej stronie
+        function wyswietlListePytan() {
+            const container = document.getElementById("questionsContainer");
+            const counterBadge = document.getElementById("counterBadge");
+
+            const bezPoprawnej = aktualnePytania.filter(p => !Number.isInteger(p.poprawna)).length;
+            counterBadge.textContent = `${aktualnePytania.length} / ${maxLimitPytan} pytań` + (bezPoprawnej ? ` · ⚠ ${bezPoprawnej} bez odp.` : "");
+
+            if (aktualnePytania.length === 0) {
+                container.innerHTML = `<div class="empty-info">Brak pytań w tym zestawie. Dodaj pierwsze!</div>`;
+                return;
+            }
+
+            container.innerHTML = aktualnePytania.map((pyt, index) => {
+                let imgHtml = "";
+                if (pyt.obrazek) {
+                    const imgUrl = uzyskajURLGitHub(pyt.obrazek);
+                    imgHtml = `<div><img class="list-img-preview" src="${esc(imgUrl)}" alt="Obrazek pytania" onerror="this.style.display='none'"></div>`;
+                }
+
+                return `
+                    <div class="question-card">
+                        <div class="question-header">
+                            <div class="question-title">${index + 1}. ${esc(pyt.tresc)}${Number.isInteger(pyt.poprawna) ? "" : ' <span style="color:#f87171;">⚠ zaznacz poprawną</span>'}</div>
+                            <div class="question-actions">
+                                <button class="icon-btn edit" onclick="zaladujDoEdycji(${index})" title="Edytuj">✏️</button>
+                                <button class="icon-btn del" onclick="usunPytanie(${index})" title="Usuń">🗑️</button>
+                            </div>
+                        </div>
+                        ${imgHtml}
+                        <div class="answers-preview">
+                            ${pyt.odp.map((ans, i) => `
+                                <div class="ans-item ${i === pyt.poprawna ? 'correct' : ''}">
+                                    ${String.fromCharCode(65 + i)}) ${esc(ans)} ${i === pyt.poprawna ? '✓' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Ładowanie pytania do formularza
+        window.zaladujDoEdycji = function(index) {
+            const pyt = aktualnePytania[index];
+            if (!pyt) return;
+
+            edytowanyIndex = index;
+            document.getElementById("trescInput").value = pyt.tresc;
+            document.getElementById("obrazekInput").value = pyt.obrazek || "";
+            
+            const odpInputs = document.querySelectorAll(".odp-input");
+            pyt.odp.forEach((odpowiedzText, i) => {
+                if (odpInputs[i]) odpInputs[i].value = odpowiedzText;
+            });
+
+            const radioButtons = document.querySelectorAll('input[name="poprawna"]');
+            radioButtons.forEach(r => r.checked = false);
+            if (radioButtons[pyt.poprawna]) {
+                radioButtons[pyt.poprawna].checked = true;
+            }
+
+            document.getElementById("formTitle").childNodes[0].nodeValue = "✏️ Edytuj Pytanie #" + (index + 1) + " ";
+            document.getElementById("submitBtn").textContent = "Zapisz Zmiany w Pytaniu";
+            document.getElementById("cancelBtn").style.display = "block";
+
+            aktualizujPodgladObrazka();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Anulowanie edycji
+        window.anulujEdycje = function() {
+            edytowanyIndex = -1;
+            const zestawInput = document.getElementById("zestawInput");
+            const zachowanyZestaw = zestawInput.value;
+            document.getElementById("questionForm").reset();
+            zestawInput.value = zachowanyZestaw; // reset() nie może czyścić identyfikatora zestawu
+            document.getElementById("formTitle").childNodes[0].nodeValue = "➕ Dodaj Pytanie ";
+            document.getElementById("submitBtn").textContent = "Dodaj Pytanie do Bazy";
+            document.getElementById("cancelBtn").style.display = "none";
+            document.getElementById("imgPreviewBox").style.display = "none";
+        };
+
+        // Usuwanie pytania
+        window.usunPytanie = async function(index) {
+            if (!confirm(`Czy na pewno chcesz usunąć pytanie nr ${index + 1}?`)) return;
+
+            aktualnePytania.splice(index, 1);
+            aktualnePytania.forEach((p, idx) => p.id = idx + 1);
+
+            anulujEdycje();
+            await zapiszZestawDoFirebase("Pytanie zostało usunięte!");
+        };
+
+        // Obsługa zapisu (dodawanie lub edycja)
+        window.obsluzZapis = async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById("submitBtn");
+            const tresc = document.getElementById("trescInput").value.trim();
+            const obrazek = document.getElementById("obrazekInput").value.trim();
+            const odpInputs = document.querySelectorAll(".odp-input");
+            const odpowiedzi = Array.from(odpInputs).map(i => i.value.trim());
+            const zaznaczona = document.querySelector('input[name="poprawna"]:checked');
+            if (!zaznaczona) {
+                pokazStatus("❌ Zaznacz poprawną odpowiedź.", "error");
+                return;
+            }
+            const poprawnaIdx = parseInt(zaznaczona.value);
+
+            if (edytowanyIndex === -1 && aktualnePytania.length >= maxLimitPytan) {
+                pokazStatus(`❌ Osiągnięto limit! Ten zestaw zawiera już ${maxLimitPytan} pytań.`, "error");
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            const danePytania = {
+                id: edytowanyIndex >= 0 ? edytowanyIndex + 1 : aktualnePytania.length + 1,
+                tresc: tresc,
+                odp: odpowiedzi,
+                poprawna: poprawnaIdx
+            };
+
+            if (obrazek) {
+                danePytania.obrazek = obrazek;
+            }
+
+            if (edytowanyIndex >= 0) {
+                aktualnePytania[edytowanyIndex] = danePytania;
+            } else {
+                aktualnePytania.push(danePytania);
+            }
+
+            const wiadomosc = edytowanyIndex >= 0 ? "✓ Zmiany zostały zapisane!" : "✓ Pytanie dodane pomyślnie!";
+            const sukces = await zapiszZestawDoFirebase(wiadomosc);
+
+            if (sukces) {
+                anulujEdycje();
+            }
+            submitBtn.disabled = false;
+        };
+
+        // Zapis tablicy pytań do bazy
+        async function zapiszZestawDoFirebase(komunikatSukcesu) {
+            try {
+                const docRef = doc(db, aktualnaKolekcja, aktualnyZestawId);
+                // Numeracja od nowa + usunięcie pól undefined (Firestore ich nie przyjmuje)
+                aktualnePytania = JSON.parse(JSON.stringify(
+                    aktualnePytania.map((p, idx) => ({ ...p, id: idx + 1 }))
+                ));
+                await setDoc(docRef, { pytania: aktualnePytania }, { merge: true });
+                
+                pokazStatus(komunikatSukcesu, "success");
+                wyswietlListePytan();
+                return true;
+            } catch (err) {
+                console.error(err);
+                pokazStatus("Błąd zapisu w Firebase: " + err.message, "error");
+                return false;
+            }
+        }
+
+        let statusTimeout = null;
+        function pokazStatus(msg, type) {
+            const statusDiv = document.getElementById("status");
+            clearTimeout(statusTimeout);
+            statusDiv.style.display = "";
+            statusDiv.className = type;
+            statusDiv.textContent = msg;
+            statusTimeout = setTimeout(() => {
+                statusDiv.className = "";
+                statusDiv.style.display = "none";
+            }, 4000);
+        }
+
+
+        // ===========================================================
+        // Wygląd panelu: przesuwana pigułka w menu, kafelki, wykres
+        // ===========================================================
+        let zakresDni = 30;
+
+        function movePill() {
+            const a = document.querySelector(".nav .tab.active"), p = $("pill");
+            if (!a || !p) return;
+            p.style.width = a.offsetWidth + "px";
+            p.style.height = a.offsetHeight + "px";
+            p.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+        }
+        window.addEventListener("resize", movePill);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+
+        function renderKpi() {
+            const cfg = EGZAMINY[aktywny];
+            const oceny = allData.map(u => czyZdany(u, cfg)).filter(v => v !== null);
+            const proc = oceny.length ? Math.round(oceny.filter(Boolean).length / oceny.length * 100) : 0;
+            $("kpiZdane").textContent = oceny.length ? proc + "%" : "–";
+            $("ringVal").setAttribute("stroke-dasharray", `${(proc * 2.639).toFixed(1)} 263.9`);
+            const sr = allData.map(u => Number(u.procent)).filter(n => Number.isFinite(n));
+            $("kpiSrednia").textContent = sr.length ? Math.round(sr.reduce((a, b) => a + b, 0) / sr.length) + "%" : "–";
+        }
+
+        function renderChart() {
+            const dni = zakresDni, dzis = new Date();
+            dzis.setHours(0, 0, 0, 0);
+            const liczby = new Array(dni).fill(0);
+            allData.forEach(u => {
+                const d = dataZ(u);
+                if (!d) return;
+                const r = Math.round((dzis - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+                if (r >= 0 && r < dni) liczby[dni - 1 - r]++;
+            });
+            const max = Math.max(1, ...liczby);
+            $("chartDays").innerHTML = liczby.map(n => `<i title="${n}" style="height:${Math.max(n / max * 100, n ? 4 : 1.5)}%"></i>`).join("");
+            $("chartInfo").textContent = `${liczby.reduce((a, b) => a + b, 0)} testów w ostatnich ${dni} dniach (najwięcej w jeden dzień: ${max > 1 || liczby.some(Boolean) ? max : 0})`;
+        }
+
+        document.querySelectorAll("#seg button").forEach(b => b.addEventListener("click", () => {
+            zakresDni = Number(b.dataset.zakres);
+            document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
+            renderChart();
+        }));
+
+        document.addEventListener("pointermove", e => {
+            const g = e.target.closest && e.target.closest(".section, .kpi, .side");
+            if (!g) return;
+            const r = g.getBoundingClientRect();
+            g.style.setProperty("--mx", (e.clientX - r.left) + "px");
+            g.style.setProperty("--my", (e.clientY - r.top) + "px");
+        });
+    </script>
+</body>
+
+</html>
